@@ -4,7 +4,7 @@ Este Wiki reúne todos os documentos de engenharia de software que descrevem a *
 
 ---
 
-## 📘 Documentos Técnicos
+##  Documentos Técnicos
 
 | Sigla | Documento | Descrição |
 | :---- | :--------- | :--------- |
@@ -15,7 +15,7 @@ Este Wiki reúne todos os documentos de engenharia de software que descrevem a *
 
 ---
 
-## ⚙️ Stack Tecnológica
+##  Stack Tecnológica
 
 - **Linguagem:** Java 17+  
 - **Framework:** Spring Boot 3+  
@@ -28,7 +28,7 @@ Este Wiki reúne todos os documentos de engenharia de software que descrevem a *
 
 ---
 
-## 🧱 Estrutura da Arquitetura (Resumo)
+##  Estrutura da Arquitetura (Resumo)
 
 O projeto segue o estilo **Arquitetura Hexagonal (Ports & Adapters)**, dividida em três camadas principais:
 
@@ -38,7 +38,7 @@ O projeto segue o estilo **Arquitetura Hexagonal (Ports & Adapters)**, dividida 
 
 ---
 
-## 🚀 Versão Atual
+## Versão Atual
 
 - **Versão:** v1.0  
 - **Status:** Estável (MVP)  
