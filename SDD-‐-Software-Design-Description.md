@@ -68,3 +68,145 @@ O sistema é logicamente dividido em três camadas principais:
 
 As dependências fluem **somente para dentro**:
 
+
+#### 2.4 Tecnologia Utilizada (Stack Principal)
+
+- **Linguagem:** Java 17+  
+- **Framework:** Spring Boot 3+  
+- **Persistência:** Spring Data JPA (Hibernate), Flyway, H2 (Dev), PostgreSQL (Prod - Planejado)  
+- **Segurança:** Spring Security, JWT (`auth0/java-jwt`)  
+- **API:** Spring Web (MVC), Jackson (JSON)  
+- **Documentação:** Springdoc OpenAPI (Swagger UI)  
+- **Testes:** JUnit 5, Mockito, Spring Boot Test  
+- **Build:** Maven  
+- **Utilitários:** Lombok  
+
+---
+
+### 3. Design Detalhado
+
+#### 3.1 Camada de Domínio (`domain`)
+
+- **Entidades:** `User`, `Portfolio`, `Asset`, `Position`, `Order`, `Transaction`
+  - Uso de `@Entity` e Lombok (`@Getter`, `@Setter`, `@Builder`).
+  - `User` implementa `UserDetails` para integração com Spring Security.
+
+- **Relacionamentos:**  
+  - `@OneToOne`, `@ManyToOne`, `@OneToMany` com `FetchType.LAZY`.  
+  - `cascade` usado criteriosamente.
+
+- **Repositórios (Ports):**  
+  - Interfaces `RepositoryPort` definem os contratos de persistência para a camada de aplicação.
+
+- **Serviços (Ports):**  
+  - Contratos para provedores externos (`TokenProviderPort`, `PriceProviderPort`).
+
+- **Exceções:**  
+  - Exceções customizadas (`NotFoundException`, `InsufficientFundsException`, etc.) que representam falhas de regras de negócio.
+
+#### 3.2 Camada de Aplicação (`application`)
+
+- **Use Cases (Interfaces):**  
+  - Interfaces como `RegisterUserUseCase`, `CreateOrderUseCase`, `ViewPortfolioUseCase`.
+
+- **Serviços (Implementações):**  
+  - Classes `@Service` (`AuthService`, `OrderService`) que implementam os UseCases.
+
+- **Transações:**  
+  - Métodos anotados com `@Transactional` garantem atomicidade.
+
+#### 3.3 Camada de Infraestrutura (`infrastructure`)
+
+- **Persistência:**
+  - Repositórios `JpaRepository` e adaptadores que implementam as `RepositoryPort`.
+  - Flyway para versionamento do schema.
+
+- **Web:**
+  - **Controllers:** `@RestController`, `@RequestMapping`, `ResponseEntity`, DTOs imutáveis.
+  - **Validação:** Bean Validation + Validadores customizados.
+  - **Exceções:** `GlobalExceptionHandler` com respostas JSON padronizadas.
+
+- **Segurança:**
+  - **JWT:** `JwtTokenProviderAdapter`, `JwtAuthenticationFilter`, `SecurityConfig`, `AuthorizationService`.
+  - **Senhas:** Hasheadas com `BCryptPasswordEncoder`.
+
+- **Provedor de Preços:**
+  - `SimulatedPriceProviderAdapter` (v1.0).
+  - `PriceProviderAdapter` com API externa (v2.0).
+
+---
+
+### 4. Design de Dados
+
+- **Modelo Relacional:**  
+  - Gerado pelo Flyway.  
+  - Tipos adequados (`BIGINT`, `VARCHAR`, `DECIMAL`, `TIMESTAMP`, etc.).
+
+- **Chaves e Constraints:**  
+  - `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE` (email, cpf, ticker, etc.).
+
+- **Versionamento:**  
+  - Histórico de migrações armazenado em `flyway_schema_history`.
+
+---
+
+### 5. Design de Segurança
+
+- **Autenticação:**  
+  - JWT Bearer (`Authorization: Bearer <token>`).
+
+- **Autorização:**  
+  - v1.0: Apenas autenticação.  
+  - v2.0: Autorização por Roles (`USER`, `ADMIN`).
+
+- **Gerenciamento de Segredos:**  
+  - Variáveis de ambiente (JWT secret, credenciais DB).
+
+- **Proteções:**  
+  - CSRF desabilitado (stateless).  
+  - Headers de segurança (ajustados para H2 em dev).
+
+---
+
+### 6. Design da API
+
+- **Padrão:** RESTful  
+- **Formato:** JSON  
+- **Endpoints:** `/api/v1/auth`, `/assets`, `/portfolios`, `/orders`, `/transactions`  
+- **Verbos:** `POST`, `GET`, `DELETE`  
+- **Paginação:** `Pageable`  
+- **Erros:** `ErrorResponseDTO` padronizado  
+- **Documentação:** Swagger UI (`/swagger-ui.html`)
+
+---
+
+### 7. Decisões de Design e Trade-offs
+
+- **Arquitetura Hexagonal:**  
+  + Testável e desacoplada  
+  − Setup inicial mais complexo  
+
+- **JPA/Hibernate:**  
+  + ORM consolidado  
+  − Requer atenção a performance (`FetchType.LAZY`)
+
+- **Flyway:**  
+  + Controle total do schema  
+  − Exige disciplina de versionamento  
+
+- **JWT:**  
+  + Ideal para APIs stateless  
+  − Requer gestão segura de chaves  
+
+- **Validação Customizada:**  
+  + Garante integridade  
+  − Aumenta complexidade inicial  
+
+- **Testes Automatizados:**  
+  + Facilitam refatorações  
+  − Demandam tempo adicional  
+
+- **Features Adiadas (v2.0):**  
+  Execução de ordens LIMIT, Soft Delete, Roles, Admin UI, Preços Reais — priorização da entrega do core funcional.
+
+
